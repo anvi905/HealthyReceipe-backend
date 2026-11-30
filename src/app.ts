@@ -13,8 +13,9 @@ const app = express();
 
 const allowedOrigins = [
     "http://localhost:3000",
-    "https://healthyreceipe.vercel.app",
     "https://healthy-receipe.vercel.app",
+    "https://healthy-receipe.com",
+    "https://www.healthy-receipe.com",
     process.env.FRONTEND_URL,
 ].filter((origin): origin is string => Boolean(origin));
 
