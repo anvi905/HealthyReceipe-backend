@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 
@@ -10,15 +11,27 @@ import uploadRoutes from "./routes/upload.routes.js";
 
 const app = express();
 
+const allowedOrigins = [
+    "http://localhost:3000",
+    "https://healthyreceipe.vercel.app",
+    "https://healthy-receipe.vercel.app",
+    process.env.FRONTEND_URL,
+].filter((origin): origin is string => Boolean(origin));
+
 // CORS Configuration
 app.use(
     cors({
-        origin: [
-            "http://localhost:3000",
-            "https://healthyreceipe.vercel.app",
-        ],
+        origin: (origin, callback) => {
+            // Allow requests without an Origin header (Postman/server requests)
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error(`CORS blocked for origin: ${origin}`));
+        },
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization"],
+        optionsSuccessStatus: 204,
     })
 );
 
