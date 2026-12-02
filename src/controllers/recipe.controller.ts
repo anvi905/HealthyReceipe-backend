@@ -1,5 +1,23 @@
+
 import type { Request, Response } from "express";
-import { addFavorite, approveRecipe, createRecipe, deleteMyRecipe, getAllRecipes, getMyFavorites, getMyRecipes, getPendingRecipes, getPublicRecipeById, getPublicRecipes, publishRecipe, rejectRecipe, removeFavorite, unpublishRecipe, updateRejectedRecipe } from "../services/recipe.service.js";
+import {
+    addFavorite,
+    approveRecipe,
+    createRecipe,
+    deleteMyRecipe,
+    getAllRecipes,
+    getMyFavorites,
+    getMyRecipeById,
+    getMyRecipes,
+    getPendingRecipes,
+    getPublicRecipeById,
+    getPublicRecipes,
+    publishRecipe,
+    rejectRecipe,
+    removeFavorite,
+    unpublishRecipe,
+    updateRejectedRecipe,
+} from "../services/recipe.service.js";
 import { rejectRecipeSchema } from "../validators/recipe.schema.js";
 
 export const submitRecipe = async (req: Request, res: Response) => {
@@ -11,10 +29,7 @@ export const submitRecipe = async (req: Request, res: Response) => {
             });
         }
 
-        const recipe = await createRecipe(
-            req.body,
-            req.user.userId
-        );
+        const recipe = await createRecipe(req.body, req.user.userId);
 
         return res.status(201).json({
             success: true,
@@ -57,10 +72,56 @@ export const fetchMyRecipes = async (req: Request, res: Response) => {
     }
 };
 
-export const fetchPendingRecipes = async (
-    req: Request,
-    res: Response
-) => {
+// Fetch one rejected recipe belonging to the logged-in user
+export const fetchMyRecipeById = async (req: Request, res: Response) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first.",
+            });
+        }
+
+        const recipeId = req.params.recipeId;
+
+        if (typeof recipeId !== "string" || !recipeId.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid Recipe ID is required.",
+            });
+        }
+
+        const recipe = await getMyRecipeById(
+            recipeId,
+            req.user.userId
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Recipe details fetched successfully!",
+            data: recipe,
+        });
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            error.message === "REJECTED_RECIPE_NOT_FOUND"
+        ) {
+            return res.status(404).json({
+                success: false,
+                message: "Rejected recipe not found or you don't have permission to edit it.",
+            });
+        }
+
+        console.error("Fetching recipe details failed:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch recipe details.",
+        });
+    }
+};
+
+export const fetchPendingRecipes = async (req: Request, res: Response) => {
     try {
         const recipes = await getPendingRecipes();
 
@@ -79,10 +140,7 @@ export const fetchPendingRecipes = async (
     }
 };
 
-export const approveRecipeController = async (
-    req: Request,
-    res: Response
-) => {
+export const approveRecipeController = async (req: Request, res: Response) => {
     try {
         const recipeId = req.params.recipeId;
 
@@ -110,10 +168,7 @@ export const approveRecipeController = async (
     }
 };
 
-export const rejectRecipeController = async (
-    req: Request,
-    res: Response
-) => {
+export const rejectRecipeController = async (req: Request, res: Response) => {
     try {
         const recipeId = req.params.recipeId;
 
@@ -133,10 +188,7 @@ export const rejectRecipeController = async (
             });
         }
 
-        const recipe = await rejectRecipe(
-            recipeId,
-            validation.data.reason
-        );
+        const recipe = await rejectRecipe(recipeId, validation.data.reason);
 
         return res.status(200).json({
             success: true,
@@ -153,10 +205,7 @@ export const rejectRecipeController = async (
     }
 };
 
-export const editRejectedRecipe = async (
-    req: Request,
-    res: Response
-) => {
+export const editRejectedRecipe = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
             return res.status(401).json({
@@ -186,7 +235,10 @@ export const editRejectedRecipe = async (
             data: recipe,
         });
     } catch (error) {
-        if (error instanceof Error && error.message === "REJECTED_RECIPE_NOT_FOUND") {
+        if (
+            error instanceof Error &&
+            error.message === "REJECTED_RECIPE_NOT_FOUND"
+        ) {
             return res.status(404).json({
                 success: false,
                 message: "Rejected recipe not found or you don't have permission to edit it.",
@@ -202,10 +254,7 @@ export const editRejectedRecipe = async (
     }
 };
 
-export const fetchPublicRecipes = async (
-    req: Request,
-    res: Response
-) => {
+export const fetchPublicRecipes = async (req: Request, res: Response) => {
     try {
         const recipes = await getPublicRecipes();
 
@@ -224,10 +273,7 @@ export const fetchPublicRecipes = async (
     }
 };
 
-export const publishRecipeController = async (
-    req: Request,
-    res: Response
-) => {
+export const publishRecipeController = async (req: Request, res: Response) => {
     try {
         const recipeId = req.params.recipeId;
 
@@ -269,10 +315,7 @@ export const publishRecipeController = async (
     }
 };
 
-export const unpublishRecipeController = async (
-    req: Request,
-    res: Response
-) => {
+export const unpublishRecipeController = async (req: Request, res: Response) => {
     try {
         const recipeId = req.params.recipeId;
 
@@ -307,10 +350,7 @@ export const unpublishRecipeController = async (
     }
 };
 
-export const addFavoriteController = async (
-    req: Request,
-    res: Response
-) => {
+export const addFavoriteController = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
             return res.status(401).json({
@@ -328,10 +368,7 @@ export const addFavoriteController = async (
             });
         }
 
-        const favorite = await addFavorite(
-            recipeId,
-            req.user.userId
-        );
+        const favorite = await addFavorite(recipeId, req.user.userId);
 
         return res.status(200).json({
             success: true,
@@ -339,7 +376,10 @@ export const addFavoriteController = async (
             data: favorite,
         });
     } catch (error) {
-        if (error instanceof Error && error.message === "PUBLIC_RECIPE_NOT_FOUND") {
+        if (
+            error instanceof Error &&
+            error.message === "PUBLIC_RECIPE_NOT_FOUND"
+        ) {
             return res.status(404).json({
                 success: false,
                 message: "Public recipe not found.",
@@ -353,10 +393,7 @@ export const addFavoriteController = async (
     }
 };
 
-export const removeFavoriteController = async (
-    req: Request,
-    res: Response
-) => {
+export const removeFavoriteController = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
             return res.status(401).json({
@@ -395,10 +432,7 @@ export const removeFavoriteController = async (
     }
 };
 
-export const fetchMyFavorites = async (
-    req: Request,
-    res: Response
-) => {
+export const fetchMyFavorites = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
             return res.status(401).json({
@@ -422,10 +456,7 @@ export const fetchMyFavorites = async (
     }
 };
 
-export const deleteMyRecipeController = async (
-    req: Request,
-    res: Response
-) => {
+export const deleteMyRecipeController = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
             return res.status(401).json({
@@ -466,10 +497,7 @@ export const deleteMyRecipeController = async (
     }
 };
 
-export const fetchAllRecipes = async (
-    req: Request,
-    res: Response
-) => {
+export const fetchAllRecipes = async (req: Request, res: Response) => {
     try {
         const recipes = await getAllRecipes();
 
@@ -488,10 +516,7 @@ export const fetchAllRecipes = async (
     }
 };
 
-export const fetchPublicRecipeById = async (
-    req: Request,
-    res: Response
-) => {
+export const fetchPublicRecipeById = async (req: Request, res: Response) => {
     try {
         const recipeId = req.params.recipeId;
 
@@ -510,7 +535,10 @@ export const fetchPublicRecipeById = async (
             data: recipe,
         });
     } catch (error) {
-        if (error instanceof Error && error.message === "PUBLIC_RECIPE_NOT_FOUND") {
+        if (
+            error instanceof Error &&
+            error.message === "PUBLIC_RECIPE_NOT_FOUND"
+        ) {
             return res.status(404).json({
                 success: false,
                 message: "Public recipe not found.",

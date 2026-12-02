@@ -348,3 +348,22 @@ export const getPublicRecipeById = async (recipeId: string) => {
 
     return recipe;
 };
+
+export const getMyRecipeById = async (
+    recipeId: string,
+    userId: string
+) => {
+    const recipe = await prisma.recipe.findFirst({
+        where: {
+            id: recipeId,
+            userId,
+            status: "REJECTED",
+        },
+    });
+
+    if (!recipe) {
+        throw new Error("REJECTED_RECIPE_NOT_FOUND");
+    }
+
+    return recipe;
+};

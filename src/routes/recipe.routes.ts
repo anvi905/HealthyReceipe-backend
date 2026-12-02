@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { addFavoriteController, approveRecipeController, deleteMyRecipeController, editRejectedRecipe, fetchAllRecipes, fetchMyFavorites, fetchMyRecipes, fetchPendingRecipes, fetchPublicRecipeById, fetchPublicRecipes, publishRecipeController, rejectRecipeController, removeFavoriteController, submitRecipe, unpublishRecipeController } from "../controllers/recipe.controller.js";
+import { addFavoriteController, approveRecipeController, deleteMyRecipeController, editRejectedRecipe, fetchAllRecipes, fetchMyFavorites, fetchMyRecipeById, fetchMyRecipes, fetchPendingRecipes, fetchPublicRecipeById, fetchPublicRecipes, publishRecipeController, rejectRecipeController, removeFavoriteController, submitRecipe, unpublishRecipeController } from "../controllers/recipe.controller.js";
 import { authenticateUser } from "../middlewares/auth.middleware.js";
 import { authorizeRoles } from "../middlewares/role.middleware.js";
 
@@ -98,5 +98,11 @@ router.get(
 router.get(
     "/:recipeId",
     fetchPublicRecipeById
+);
+
+router.get(
+    "/my/:recipeId",
+    authenticateUser,
+    fetchMyRecipeById
 );
 export default router;
